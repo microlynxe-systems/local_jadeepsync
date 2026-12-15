@@ -1,0 +1,37 @@
+# One test site plays both the kit and the central site.
+
+$ php local/jadeepsync/cli/keygen.php --kitid=kit-07
+Kit kit-07 is ready. Public key:
+9V53eGpDZV0CH5ih+YSFiUti06v1YLrpBkT19KfFKRQ=
+
+$ php local/jadeepsync/cli/register_kit.php --kitid=kit-07 --publickey=<key above>
+Kit kit-07 registered.
+
+# Learners work offline: 3 learners submit a quiz and complete the activity
+3 learners submitted the quiz and completed the activity while offline.
+
+$ php local/jadeepsync/cli/export.php --out=batch-1.json
+Exported 6 record(s) to batch-1.json. They stay pending until a receipt is acknowledged.
+
+# Central site imports the USB package
+$ php local/jadeepsync/cli/import.php --file=batch-1.json --receipt=receipt-1.json
+Batch kit-07-20261214-140302-648ee5dd: applied (6 applied, 0 already applied and skipped).
+Receipt written to receipt-1.json.
+
+# The same USB package is imported a second time
+$ php local/jadeepsync/cli/import.php --file=batch-1.json
+Batch kit-07-20261214-140302-648ee5dd: already_applied (0 applied, 6 already applied and skipped).
+
+# Someone edits a grade inside the package
+$ php local/jadeepsync/cli/import.php --file=batch-tampered.json
+!!! The batch signature or checksum is not valid. Nothing was imported. !!!
+
+# The kit applies the receipt: only now are its records marked as sent
+$ php local/jadeepsync/cli/acknowledge.php --receipt=receipt-1.json
+6 record(s) marked as sent. 0 still pending.
+
+# The kit is reported stolen and revoked; a package it made earlier is now refused
+$ php local/jadeepsync/cli/revoke_kit.php --kitid=kit-07
+Kit kit-07 revoked.
+$ php local/jadeepsync/cli/import.php --file=batch-1.json
+!!! Kit kit-07 has been revoked. Its batches are refused. !!!

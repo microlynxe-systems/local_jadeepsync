@@ -1,0 +1,34 @@
+Local test run, 14 December 2026
+Moodle 4.5.17 (Build: 20261207) · PHP 8.3.6 · PostgreSQL 16.15
+
+$ vendor/bin/phpunit --testsuite local_jadeepsync_testsuite --testdox
+ingest_test (local_jadeepsync\ingest_test)
+ ✔ Batch is applied once and a repeat import is skipped
+ ✔ Records stay pending until acknowledged
+ ✔ Lost acknowledgement resends without duplicates
+ ✔ Tampered batch is refused and nothing is applied
+ ✔ Revoked kit is refused
+ ✔ Unknown kit is refused
+
+outbox_test (local_jadeepsync\outbox_test)
+ ✔ Submitted attempt is captured on a kit
+ ✔ Completion is captured
+ ✔ Nothing is captured when not a kit
+ ✔ Capturing the same record twice keeps one entry
+ ✔ Reconciliation captures records the observers missed
+
+provider_test (local_jadeepsync\privacy\provider_test)
+ ✔ Export and delete keep the ledger key
+
+Time: 00:01.871, Memory: 76.50 MB
+
+OK (12 tests, 40 assertions)
+
+$ vendor/bin/phpunit privacy/tests/privacy/provider_test.php --filter local_jadeepsync
+OK (4 tests, 38 assertions)
+
+$ phpcs --standard=moodle-extra local/jadeepsync
+No errors, no warnings.
+
+$ php local/moodlecheck/cli/moodlecheck.php -p=local/jadeepsync
+No PHPDoc problems reported.
